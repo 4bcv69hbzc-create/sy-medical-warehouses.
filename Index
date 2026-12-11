@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>المستودعات الطبية</title>
+  <meta name="theme-color" content="#0F3D3E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="المستودعات الطبية" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --primary: #0F3D3E;
+      --primary-light: #1A5657;
+      --accent: #2D6A4F;
+      --gold: #C5A059;
+      --bg: #F9F7F2;
+      --surface: #FFFFFF;
+      --surface-alt: #EFECE4;
+      --text: #1B262C;
+      --muted: #5C6B73;
+      --danger: #9B2226;
+      --warning: #CA6702;
+      --border: #DDD7C8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--gold); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; }
+    .brand small { color: #E2ECE9; font-size: 12px; display: block; }
+    .status-pill {
+      font-size: 11px; padding: 4px 10px; border-radius: 99px;
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    }
+    .role-bar {
+      margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+    }
+    select, input, button {
+      font-size: 14px; border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px;
+    }
+    select, input { background: #fff; color: var(--text); width: 100%; }
+    button { cursor: pointer; font-weight: 600; border: none; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,61,62,0.04);
+    }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 700px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-right: 4px solid var(--gold);
+      border-radius: 12px; padding: 12px;
+    }
+    .kpi span { font-size: 12px; color: var(--muted); display: block; }
+    .kpi strong { font-size: 20px; color: var(--primary); }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: var(--surface-alt); color: var(--primary); }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: #D8F3DC; color: #1B4332; }
+    .b-warn { background: #FFE8D6; color: #9C4221; }
+    .b-exp { background: #FAD2E1; color: #9B2226; }
+    .nav-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 25;
+    }
+    .nav-btn {
+      background: none; color: var(--muted); font-size: 12px; padding: 6px 10px; border-radius: 10px;
+    }
+    .nav-btn.active { background: var(--surface-alt); color: var(--primary); font-weight: 700; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,61,62,0.65); display: flex;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--surface); border-radius: 16px; padding: 18px; width: 100%; max-width: 360px;
+      border: 2px solid var(--gold);
+    }
+    .hint-box {
+      background: var(--surface-alt); border-right: 4px solid var(--accent);
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-badge">م ط</div>
+      <div>
+        <h1>المستودعات الطبية</h1>
+        <small id="active-role-label">يرجى اختيار البوابة</small>
+      </div>
+    </div>
+    <span class="status-pill" id="net-status">متصل</span>
+  </div>
+  <div class="role-bar">
+    <select id="portal-select" aria-label="اختيار البوابة">
+      <option value="">-- اختر المستودع أو المشرف الطبي --</option>
+      <option value="daraa">مستودع درعا الطبي</option>
+      <option value="damascus">مستودع دمشق المركزي</option>
+      <option value="homs">مستودع حمص الطبي</option>
+      <option value="hama">مستودع حماة الطبي</option>
+      <option value="aleppo">مستودع حلب الإقليمي</option>
+      <option value="latakia">مستودع اللاذقية الساحلي</option>
+      <option value="deir">مستودع دير الزور</option>
+      <option value="admin">المشرف الطبي (صلاحية شاملة)</option>
+    </select>
+    <button class="btn-gold" type="button" onclick="openPinModal()">دخول</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="lock-screen" class="card">
+    <h2>بوابة الدخول الآمن</h2>
+    <div class="hint-box">
+      اختر المستودع من القائمة في الأعلى ثم اضغط <strong>دخول</strong> وأدخل رمز PIN الخاص بأمين المستودع أو المشرف الطبي.
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin:0;">
+      يدعم التطبيق التثبيت على شاشة الآيفون (Safari &rarr; مشاركة &rarr; إضافة إلى الصفحة الرئيسية).
+    </p>
+  </div>
+
+  <main id="app-content" class="hidden">
+    <section id="tab-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi"><span>إجمالي الدفعات</span><strong id="kpi-batches">0</strong></div>
+        <div class="kpi"><span>إجمالي الوحدات</span><strong id="kpi-qty">0</strong></div>
+        <div class="kpi"><span>قريبة الانتهاء (&le;60 يوم)</span><strong id="kpi-soon">0</strong></div>
+        <div class="kpi"><span>منتهية الصلاحية</span><strong id="kpi-exp">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>المخزون الحالي (مرتب حسب الأقرب انتهاءً FEFO)</span>
+          <button class="btn-outline" type="button" onclick="exportCSV()">تصدير CSV</button>
+        </h2>
+        <div style="margin-bottom:10px;">
+          <input type="search" id="search-input" placeholder="ابحث باسم الصنف أو رقم الدفعة..." oninput="renderAll()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المستودع</th>
+                <th>الصنف</th>
+                <th>الدفعة</th>
+                <th>الكمية</th>
+                <th>الوحدة</th>
+                <th>الصلاحية</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="stock-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-tx" class="hidden">
+      <div class="card">
+        <h2>تسجيل حركة وارد / صادر</h2>
+        <form id="tx-form" onsubmit="submitTx(event)">
+          <div class="form-grid">
+            <div>
+              <label>المستودع</label>
+              <select id="tx-wh" required></select>
+            </div>
+            <div>
+              <label>نوع الحركة</label>
+              <select id="tx-type" required>
+                <option value="in">وارد (إدخال للمستودع)</option>
+                <option value="out">صادر (صرف من المستودع)</option>
+              </select>
+            </div>
+            <div>
+              <label>اسم المادة الطبية / الدواء</label>
+              <input type="text" id="tx-item" required placeholder="مثال: أدرينالين 1 ملغ" />
+            </div>
+            <div>
+              <label>رقم الدفعة (Batch No)</label>
+              <input type="text" id="tx-batch" required placeholder="مثال: B-2026-01" />
+            </div>
+            <div>
+              <label>الكمية</label>
+              <input type="number" id="tx-qty" min="1" step="any" required placeholder="0" />
+            </div>
+            <div>
+              <label>الوحدة</label>
+              <select id="tx-unit" required>
+                <option value="حبة">حبة</option>
+                <option value="امبولة">امبولة</option>
+                <option value="تحميلة">تحميلة</option>
+                <option value="لتر">لتر</option>
+                <option value="عصار">عصار</option>
+                <option value="قطعة">قطعة</option>
+                <option value="كيلو">كيلو</option>
+              </select>
+            </div>
+            <div>
+              <label>تاريخ انتهاء الصلاحية</label>
+              <input type="date" id="tx-expiry" required />
+            </div>
+            <div>
+              <label>ملاحظات / الجهة</label>
+              <input type="text" id="tx-note" placeholder="اختياري" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn-primary" style="width:100%;">حفظ الحركة وتحديث الرصيد</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-transfers" class="hidden">
+      <div class="card">
+        <h2>طلب مناقلة بين المستودعات</h2>
+        <form id="tr-form" onsubmit="submitTransfer(event)">
+          <div class="form-grid">
+            <div>
+              <label>من مستودع</label>
+              <select id="tr-from" required></select>
+            </div>
+            <div>
+              <label>إلى مستودع</label>
+              <select id="tr-to" required></select>
+            </div>
+            <div>
+              <label>اسم الصنف</label>
+              <input type="text" id="tr-item" required />
+            </div>
+            <div>
+              <label>رقم الدفعة</label>
+              <input type="text" id="tr-batch" required />
+            </div>
+            <div>
+              <label>الكمية المطلوبة</label>
+              <input type="number" id="tr-qty" min="1" step="any" required />
+            </div>
+            <div>
+              <label>الوحدة</label>
+              <select id="tr-unit" required>
+                <option value="حبة">حبة</option>
+                <option value="امبولة">امبولة</option>
+                <option value="تحميلة">تحميلة</option>
+                <option value="لتر">لتر</option>
+                <option value="عصار">عصار</option>
+                <option value="قطعة">قطعة</option>
+                <option value="كيلو">كيلو</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn-accent" style="width:100%;">إرسال طلب المناقلة للمشرف الطبي</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>سجل طلبات المناقلة</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>من</th>
+                <th>إلى</th>
+                <th>الصنف</th>
+                <th>الدفعة</th>
+                <th>الكمية</th>
+                <th>الحالة</th>
+                <th>إجراء المشرف</th>
+              </tr>
+            </thead>
+            <tbody id="tr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav id="bottom-nav" class="nav-bottom hidden">
+  <button class="nav-btn active" type="button" onclick="switchTab('dashboard', this)">المخزون</button>
+  <button class="nav-btn" type="button" onclick="switchTab('tx', this)">وارد / صادر</button>
+  <button class="nav-btn" type="button" onclick="switchTab('transfers', this)">المناقلات</button>
+</nav>
+
+<div id="pin-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 style="margin:0 0 8px; color:var(--primary);" id="pin-title">إدخال رمز الدخول</h3>
+    <p style="font-size:12px; color:var(--muted); margin:0 0 10px;" id="pin-hint"></p>
+    <input type="password" id="pin-input" inputmode="numeric" maxlength="6" placeholder="****" style="text-align:center; font-size:20px; letter-spacing:6px;" />
+    <p id="pin-error" style="color:var(--danger); font-size:12px; margin:6px 0 0;" class="hidden">رمز الدخول غير صحيح</p>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" class="btn-primary" style="flex:1;" onclick="verifyPin()">تأكيد</button>
+      <button type="button" class="btn-outline" onclick="closePinModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const WAREHOUSES = {
+    daraa: { name: "مستودع درعا الطبي", pin: "1111" },
+    damascus: { name: "مستودع دمشق المركزي", pin: "2222" },
+    homs: { name: "مستودع حمص الطبي", pin: "3333" },
+    hama: { name: "مستودع حماة الطبي", pin: "4444" },
+    aleppo: { name: "مستودع حلب الإقليمي", pin: "5555" },
+    latakia: { name: "مستودع اللاذقية الساحلي", pin: "6666" },
+    deir: { name: "مستودع دير الزور", pin: "7777" }
+  };
+  const ADMIN_PIN = "1234";
+
+  let currentRole = null;
+  let pendingRole = null;
+  let inventory = JSON.parse(localStorage.getItem("sy_med_inv_v1") || "[]");
+  let transfers = JSON.parse(localStorage.getItem("sy_med_tr_v1") || "[]");
+
+  function saveState() {
+    localStorage.setItem("sy_med_inv_v1", JSON.stringify(inventory));
+    localStorage.setItem("sy_med_tr_v1", JSON.stringify(transfers));
+  }
+
+  function setupPWA() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0F3D3E"/><rect x="216" y="116" width="80" height="280" rx="16" fill="#C5A059"/><rect x="116" y="216" width="280" height="80" rx="16" fill="#C5A059"/></svg>`;
+    const iconUrl = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgIcon)));
+    document.getElementById("apple-touch-icon").href = iconUrl;
+
+    const manifest = {
+      name: "إدارة المستودعات الطبية",
+      short_name: "المستودعات الطبية",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#F9F7F2",
+      theme_color: "#0F3D3E",
+      dir: "rtl",
+      lang: "ar",
+      icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      const swCode = `
+        const CACHE = 'sy-med-wh-v1';
+        self.addEventListener('install', e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', e => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  }
+
+  function updateNetworkStatus() {
+    const el = document.getElementById("net-status");
+    el.textContent = navigator.onLine ? "متصل" : "غير متصل (محلي)";
+  }
+
+  function openPinModal() {
+    const sel = document.getElementById("portal-select").value;
+    if (!sel) {
+      alert("يرجى اختيار المستودع أو المشرف الطبي أولاً.");
+      return;
+    }
+    pendingRole = sel;
+    document.getElementById("pin-title").textContent = sel === "admin" ? "دخول المشرف الطبي" : "دخول " + WAREHOUSES[sel].name;
+    document.getElementById("pin-hint").textContent = "أدخل رمز PIN الخاص بهذه البوابة";
+    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-error").classList.add("hidden");
+    document.getElementById("pin-modal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("pin-input").focus(), 50);
+  }
+
+  function closePinModal() {
+    document.getElementById("pin-modal").classList.add("hidden");
+  }
+
+  function verifyPin() {
+    const val = document.getElementById("pin-input").value.trim();
+    const expected = pendingRole === "admin" ? ADMIN_PIN : WAREHOUSES[pendingRole].pin;
+    if (val !== expected) {
+      document.getElementById("pin-error").classList.remove("hidden");
+      return;
+    }
+    currentRole = pendingRole;
+    closePinModal();
+    activateRoleUI();
+  }
+
+  function activateRoleUI() {
+    document.getElementById("lock-screen").classList.add("hidden");
+    document.getElementById("app-content").classList.remove("hidden");
+    document.getElementById("bottom-nav").classList.remove("hidden");
+
+    const label = currentRole === "admin" ? "المشرف الطبي — جميع المستودعات" : WAREHOUSES[currentRole].name;
+    document.getElementById("active-role-label").textContent = label;
+
+    populateWarehouseSelects();
+    renderAll();
+  }
+
+  function populateWarehouseSelects() {
+    const txWh = document.getElementById("tx-wh");
+    const trFrom = document.getElementById("tr-from");
+    const trTo = document.getElementById("tr-to");
+    txWh.innerHTML = "";
+    trFrom.innerHTML = "";
+    trTo.innerHTML = "";
+
+    Object.entries(WAREHOUSES).forEach(([key, info]) => {
+      if (currentRole === "admin" || currentRole === key) {
+        txWh.add(new Option(info.name, key));
+        trFrom.add(new Option(info.name, key));
+      }
+      trTo.add(new Option(info.name, key));
+    });
+  }
+
+  function switchTab(tab, btn) {
+    ["dashboard", "tx", "transfers"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function daysUntil(dateStr) {
+    const diff = new Date(dateStr) - new Date().setHours(0,0,0,0);
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  }
+
+  function submitTx(e) {
+    e.preventDefault();
+    const wh = document.getElementById("tx-wh").value;
+    const type = document.getElementById("tx-type").value;
+    const item = document.getElementById("tx-item").value.trim();
+    const batch = document.getElementById("tx-batch").value.trim();
+    const qty = parseFloat(document.getElementById("tx-qty").value);
+    const unit = document.getElementById("tx-unit").value;
+    const expiry = document.getElementById("tx-expiry").value;
+
+    const idx = inventory.findIndex(r => r.wh === wh && r.item === item && r.batch === batch);
+    if (type === "in") {
+      if (idx >= 0) {
+        inventory[idx].qty += qty;
+        inventory[idx].expiry = expiry;
+        inventory[idx].unit = unit;
+      } else {
+        inventory.push({ wh, item, batch, qty, unit, expiry });
+      }
+    } else {
+      if (idx < 0 || inventory[idx].qty < qty) {
+        alert("الكمية المتوفرة في هذه الدفعة غير كافية للصرف.");
+        return;
+      }
+      inventory[idx].qty -= qty;
+      if (inventory[idx].qty === 0) inventory.splice(idx, 1);
+    }
+    saveState();
+    e.target.reset();
+    populateWarehouseSelects();
+    renderAll();
+    alert("تم حفظ الحركة وتحديث المخزون بنجاح.");
+  }
+
+  function submitTransfer(e) {
+    e.preventDefault();
+    const from = document.getElementById("tr-from").value;
+    const to = document.getElementById("tr-to").value;
+    if (from === to) {
+      alert("لا يمكن المناقلة إلى نفس المستودع.");
+      return;
+    }
+    transfers.unshift({
+      id: Date.now(),
+      from,
+      to,
+      item: document.getElementById("tr-item").value.trim(),
+      batch: document.getElementById("tr-batch").value.trim(),
+      qty: parseFloat(document.getElementById("tr-qty").value),
+      unit: document.getElementById("tr-unit").value,
+      status: "pending"
+    });
+    saveState();
+    e.target.reset();
+    populateWarehouseSelects();
+    renderAll();
+    alert("تم إرسال طلب المناقلة بانتظار موافقة المشرف الطبي.");
+  }
+
+  function decideTransfer(id, decision) {
+    if (currentRole !== "admin") return;
+    const tr = transfers.find(t => t.id === id);
+    if (!tr || tr.status !== "pending") return;
+
+    if (decision === "approved") {
+      const srcIdx = inventory.findIndex(r => r.wh === tr.from && r.item === tr.item && r.batch === tr.batch);
+      if (srcIdx < 0 || inventory[srcIdx].qty < tr.qty) {
+        alert("رصيد المستودع المرسل غير كافٍ لإتمام هذه المناقلة.");
+        return;
+      }
+      const expiry = inventory[srcIdx].expiry;
+      inventory[srcIdx].qty -= tr.qty;
+      if (inventory[srcIdx].qty === 0) inventory.splice(srcIdx, 1);
+
+      const dstIdx = inventory.findIndex(r => r.wh === tr.to && r.item === tr.item && r.batch === tr.batch);
+      if (dstIdx >= 0) {
+        inventory[dstIdx].qty += tr.qty;
+      } else {
+        inventory.push({ wh: tr.to, item: tr.item, batch: tr.batch, qty: tr.qty, unit: tr.unit, expiry });
+      }
+    }
+    tr.status = decision;
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    if (!currentRole) return;
+    const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+    const visibleStock = inventory
+      .filter(r => currentRole === "admin" || r.wh === currentRole)
+      .filter(r => !q || r.item.toLowerCase().includes(q) || r.batch.toLowerCase().includes(q))
+      .sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+
+    let totalQty = 0, soonCount = 0, expCount = 0;
+    const tbody = document.getElementById("stock-tbody");
+    tbody.innerHTML = "";
+
+    visibleStock.forEach(r => {
+      totalQty += Number(r.qty);
+      const d = daysUntil(r.expiry);
+      let badge = `<span class="badge b-ok">سارية (${d} يوم)</span>`;
+      if (d < 0) { expCount++; badge = `<span class="badge b-exp">منتهية</span>`; }
+      else if (d <= 60) { soonCount++; badge = `<span class="badge b-warn">قريبة (${d} يوم)</span>`; }
+
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr>
+          <td>${WAREHOUSES[r.wh].name}</td>
+          <td><strong>${r.item}</strong></td>
+          <td>${r.batch}</td>
+          <td>${r.qty}</td>
+          <td>${r.unit}</td>
+          <td>${r.expiry}</td>
+          <td>${badge}</td>
+        </tr>
+      `);
+    });
+
+    document.getElementById("kpi-batches").textContent = visibleStock.length;
+    document.getElementById("kpi-qty").textContent = totalQty;
+    document.getElementById("kpi-soon").textContent = soonCount;
+    document.getElementById("kpi-exp").textContent = expCount;
+
+    const trBody = document.getElementById("tr-tbody");
+    trBody.innerHTML = "";
+    transfers
+      .filter(t => currentRole === "admin" || t.from === currentRole || t.to === currentRole)
+      .forEach(t => {
+        const stMap = { pending: "قيد الانتظار", approved: "معتمد", rejected: "مرفوض" };
+        const actions = (currentRole === "admin" && t.status === "pending")
+          ? `<button class="btn-accent" style="padding:4px 8px;font-size:11px;" onclick="decideTransfer(${t.id},'approved')">اعتماد</button>
+             <button class="btn-danger" style="padding:4px 8px;font-size:11px;" onclick="decideTransfer(${t.id},'rejected')">رفض</button>`
+          : "-";
+        trBody.insertAdjacentHTML("beforeend", `
+          <tr>
+            <td>${WAREHOUSES[t.from].name}</td>
+            <td>${WAREHOUSES[t.to].name}</td>
+            <td>${t.item}</td>
+            <td>${t.batch}</td>
+            <td>${t.qty} ${t.unit}</td>
+            <td>${stMap[t.status]}</td>
+            <td>${actions}</td>
+          </tr>
+        `);
+      });
+  }
+
+  function exportCSV() {
+    const rows = [["المستودع", "الصنف", "رقم الدفعة", "الكمية", "الوحدة", "تاريخ الصلاحية"]];
+    inventory
+      .filter(r => currentRole === "admin" || r.wh === currentRole)
+      .forEach(r => rows.push([WAREHOUSES[r.wh].name, r.item, r.batch, r.qty, r.unit, r.expiry]));
+    const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "warehouse_stock.csv";
+    a.click();
+  }
+
+  window.addEventListener("online", updateNetworkStatus);
+  window.addEventListener("offline", updateNetworkStatus);
+  document.getElementById("pin-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") verifyPin();
+  });
+
+  setupPWA();
+  updateNetworkStatus();
+</script>
+</body>
+</html>
